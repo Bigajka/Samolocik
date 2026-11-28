@@ -48,14 +48,14 @@ public:
         bool decelerate
     )
     {
-        // 1. Przepustnica: Shift = przyspieszenie, Spacja = zwolnienie
+        // Przepustnica: Shift = przyspieszenie, Spacja = zwolnienie
         float targetSpeed = CruiseSpeed;
         if (accelerate)      targetSpeed = BoostSpeed;
         else if (decelerate) targetSpeed = BrakeSpeed;
 
         CurrentSpeed = glm::mix(CurrentSpeed, targetSpeed, std::min(1.0f, deltaTime * 3.5f));
 
-        // 2. Wznoszenie i opadanie (W / S)
+        // Wznoszenie i opadanie (W / S)
         float pitchInput = 0.0f;
         if (pitchUp)   pitchInput += 1.0f;
         if (pitchDown) pitchInput -= 1.0f;
@@ -78,28 +78,26 @@ public:
         Pitch += pitchInput * PitchSpeed * deltaTime;
         Pitch = std::clamp(Pitch, -65.0f, 65.0f);
 
-        // 3. Skręcanie (A / D) i przechył na skrzydło (Roll)
+        // Skręcanie (A / D) i przechył na skrzydło (Roll)
         float turnInput = 0.0f;
         if (turnLeft)  turnInput -= 1.0f;
         if (turnRight) turnInput += 1.0f;
 
         Yaw += turnInput * TurnSpeed * deltaTime;
-
-        // Skręt w lewo (turnInput = -1) przechyla na lewe skrzydło (+Roll), w prawo (-Roll)
-        float targetRoll = -turnInput * MaxBankAngle;
+        float targetRoll = turnInput * MaxBankAngle;
         Roll = glm::mix(Roll, targetRoll, std::min(1.0f, deltaTime * 7.5f));
 
-        // 4. Ruch samolotu zawsze do przodu wzdłuż wektora Front
+        // Ruch samolotu zawsze do przodu wzdłuż wektora Front
         UpdateVectors();
 
         glm::vec3 desiredVelocity = Front * CurrentSpeed;
         Velocity = glm::mix(Velocity, desiredVelocity, std::min(1.0f, deltaTime * 8.0f));
         Position += Velocity * deltaTime;
 
-        // 5. Zabezpieczenie przed wyleceniem poza ściany pokoju
-        //Position.x = std::clamp(Position.x, -7.2f, 7.2f);
-        //Position.y = std::clamp(Position.y, 0.45f, 6.45f);
-        //Position.z = std::clamp(Position.z, -7.2f, 7.2f);
+        // Zabezpieczenie przed wyleceniem poza ściany pokoju
+        /*Position.x = std::clamp(Position.x, -7.2f, 7.2f);
+        Position.y = std::clamp(Position.y, 0.45f, 6.45f);
+        Position.z = std::clamp(Position.z, -7.2f, 7.2f);*/
     }
 
     glm::mat4 GetModelMatrix() const
