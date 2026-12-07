@@ -34,7 +34,9 @@ public:
                 view,
                 projection,
                 viewPos,
-                obj.color
+                obj.color,
+                obj.texture,
+                obj.uvScale
             );
         }
     }
@@ -46,9 +48,23 @@ private:
     std::unique_ptr<Mesh> cubeMesh;
     std::vector<SceneObject> objects;
 
-    void AddBox(glm::vec3 pos, glm::vec3 scale, glm::vec3 color, glm::vec3 rot = glm::vec3(0.0f))
+    const glm::vec3 white = { 1.0f, 1.0f, 1.0f };
+
+    Texture texFloor{ "Assets/Textures/floor.jpg" };
+    Texture texSofa{ "Assets/Textures/sofa.jpg" };
+    Texture texDesk{ "Assets/Textures/desk.jpg" };
+    Texture texCoffee{ "Assets/Textures/coffeeTable.jpg" };
+    Texture texCatTowerLegs{ "Assets/Textures/catTowerLegs.jpg" };
+    Texture texCatTower{ "Assets/Textures/catTower.jpg" };
+    Texture texPlant{ "Assets/Textures/plant.jpg" };
+    Texture texSoil{ "Assets/Textures/soil.jpg" };
+    Texture texPot{ "Assets/Textures/pot.jpg" };
+    Texture texWall{ "Assets/Textures/wall.jpg" };
+
+    void AddBox(glm::vec3 pos, glm::vec3 scale, glm::vec3 color, glm::vec3 rot = glm::vec3(0.0f), const Texture* tex = nullptr,
+        glm::vec2 uvScale = glm::vec2(1.0f))
     {
-        objects.push_back({ cubeMesh.get(), pos, rot, scale, color });
+        objects.push_back({ cubeMesh.get(), pos, rot, scale, color, tex, uvScale });
     }
 
     void BuildRoom()
@@ -69,79 +85,74 @@ private:
         AddHangingRing(glm::vec3(6.3f, 3.8f, -6.0f), 0.85f, 0.0f); // Kółka pod sufitem
         AddHangingRing(glm::vec3(6.3f, 4.4f, -4.0f), 0.85f, 0.0f);
         AddHangingRing(glm::vec3(6.3f, 5.0f, -2.0f), 0.85f, 0.0f);
-        AddHangingRing(glm::vec3(6.3f, 5.6f, -0.0f), 0.85f, 0.0f);                           
+        AddHangingRing(glm::vec3(6.3f, 5.6f, -0.0f), 0.85f, 0.0f);  
     }
 
     void AddWallsAndFloor()
     {
         // Podłoga (Y = 0 to powierzchnia podłogi)
-        AddBox({ 0.0f, -0.1f, 0.0f }, { 16.0f, 0.2f, 16.0f }, { 0.45f, 0.32f, 0.22f });
+        AddBox({ 0.0f, -0.1f, 0.0f }, { 16.0f, 0.2f, 16.0f }, { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, &texFloor, { 6.0f, 6.0f });
         // Sufit (wysokość 7.0)
         AddBox({ 0.0f, 7.1f, 0.0f }, { 16.0f, 0.2f, 16.0f }, { 0.90f, 0.90f, 0.90f });
         // Ściany
-        AddBox({ 0.0f, 3.5f, -8.1f }, { 16.0f, 7.0f, 0.2f }, { 0.82f, 0.80f, 0.75f }); // tył
-        AddBox({ 0.0f, 3.5f,  8.1f }, { 16.0f, 7.0f, 0.2f }, { 0.82f, 0.80f, 0.75f }); // przód
-        AddBox({ -8.1f, 3.5f, 0.0f }, { 0.2f, 7.0f, 16.0f }, { 0.76f, 0.74f, 0.70f }); // lewa
-        AddBox({ 8.1f, 3.5f, 0.0f }, { 0.2f, 7.0f, 16.0f }, { 0.76f, 0.74f, 0.70f }); // prawa
+        AddBox({ 0.0f, 3.5f, -8.1f }, { 16.0f, 7.0f, 0.2f }, white, { 0.0f, 0.0f, 0.0f }, &texWall, { 4.0f, 2.0f }); // tył
+        AddBox({ 0.0f, 3.5f,  8.1f }, { 16.0f, 7.0f, 0.2f }, white, { 0.0f, 0.0f, 0.0f }, &texWall, { 4.0f, 2.0f }); // przód
+        AddBox({ -8.1f, 3.5f,  0.0f }, { 0.2f, 7.0f, 16.0f }, white, { 0.0f, 0.0f, 0.0f }, &texWall, { 4.0f, 2.0f }); // lewa
+        AddBox({ 8.1f, 3.5f,  0.0f }, { 0.2f, 7.0f, 16.0f }, white, { 0.0f, 0.0f, 0.0f }, &texWall, { 4.0f, 2.0f }); // prawa
     }
 
     void AddDesk(glm::vec3 base)
     {
-        glm::vec3 wood = { 0.55f, 0.35f, 0.18f };
-        // Blat
-        AddBox(base + glm::vec3(0.0f, 1.4f, 0.0f), { 3.2f, 0.15f, 1.5f }, wood);
-        // 4 nogi
-        AddBox(base + glm::vec3(-1.45f, 0.7f, -0.6f), { 0.15f, 1.4f, 0.15f }, wood);
-        AddBox(base + glm::vec3(1.45f, 0.7f, -0.6f), { 0.15f, 1.4f, 0.15f }, wood);
-        AddBox(base + glm::vec3(-1.45f, 0.7f, 0.6f), { 0.15f, 1.4f, 0.15f }, wood);
-        AddBox(base + glm::vec3(1.45f, 0.7f, 0.6f), { 0.15f, 1.4f, 0.15f }, wood);
+        AddBox(base + glm::vec3(0.0f, 1.4f, 0.0f), { 3.2f, 0.15f, 1.5f }, white, { 0.0f, 0.0f, 0.0f }, &texDesk, { 2.0f, 1.0f });
+
+        AddBox(base + glm::vec3(-1.45f, 0.7f, -0.6f), { 0.15f, 1.4f, 0.15f }, white, { 0.0f, 0.0f, 0.0f }, &texDesk, { 0.25f, 1.0f });
+        AddBox(base + glm::vec3(1.45f, 0.7f, -0.6f), { 0.15f, 1.4f, 0.15f }, white, { 0.0f, 0.0f, 0.0f }, &texDesk, { 0.25f, 1.0f });
+        AddBox(base + glm::vec3(-1.45f, 0.7f, 0.6f), { 0.15f, 1.4f, 0.15f }, white, { 0.0f, 0.0f, 0.0f }, &texDesk, { 0.25f, 1.0f });
+        AddBox(base + glm::vec3(1.45f, 0.7f, 0.6f), { 0.15f, 1.4f, 0.15f }, white, { 0.0f, 0.0f, 0.0f }, &texDesk, { 0.25f, 1.0f });
     }
 
     void AddCoffeeTable(glm::vec3 base)
     {
-        glm::vec3 wood = { 0.40f, 0.25f, 0.15f };
         // Blat
-        AddBox(base + glm::vec3(0.0f, 0.8f, 0.0f), { 1.4f, 0.12f, 2.4f }, wood);
+        AddBox(base + glm::vec3(0.0f, 0.8f, 0.0f), { 1.4f, 0.12f, 2.4f }, white, { 0.0f, 0.0f, 0.0f }, &texCoffee, { 1.0f, 1.5f });
         // 4 nogi
-        AddBox(base + glm::vec3(-0.58f, 0.4f, -1.05f), { 0.12f, 0.8f, 0.12f }, wood);
-        AddBox(base + glm::vec3(0.58f, 0.4f, -1.05f), { 0.12f, 0.8f, 0.12f }, wood);
-        AddBox(base + glm::vec3(-0.58f, 0.4f, 1.05f), { 0.12f, 0.8f, 0.12f }, wood);
-        AddBox(base + glm::vec3(0.58f, 0.4f, 1.05f), { 0.12f, 0.8f, 0.12f }, wood);
+        AddBox(base + glm::vec3(-0.58f, 0.4f, -1.05f), { 0.12f, 0.8f, 0.12f }, white, { 0.0f, 0.0f, 0.0f }, &texCoffee, { 0.25f, 1.0f });
+        AddBox(base + glm::vec3(0.58f, 0.4f, -1.05f), { 0.12f, 0.8f, 0.12f }, white, { 0.0f, 0.0f, 0.0f }, &texCoffee, { 0.25f, 1.0f });
+        AddBox(base + glm::vec3(-0.58f, 0.4f, 1.05f), { 0.12f, 0.8f, 0.12f }, white, { 0.0f, 0.0f, 0.0f }, &texCoffee, { 0.25f, 1.0f });
+        AddBox(base + glm::vec3(0.58f, 0.4f, 1.05f), { 0.12f, 0.8f, 0.12f }, white, { 0.0f, 0.0f, 0.0f }, &texCoffee, { 0.25f, 1.0f });
     }
 
     void AddChair(glm::vec3 base, float rotationY = 0.0f)
     {
-        glm::vec3 wood = { 0.60f, 0.40f, 0.22f };
         glm::mat4 rotMat = glm::rotate(glm::mat4(1.0f), glm::radians(rotationY), glm::vec3(0.0f, 1.0f, 0.0f));
         glm::vec3 rotVec(0.0f, rotationY, 0.0f);
 
-        auto addPart = [&](glm::vec3 localOffset, glm::vec3 scale)
+        auto addPart = [&](glm::vec3 localOffset, glm::vec3 scale, glm::vec2 uvScale = glm::vec2(1.0f))
             {
                 glm::vec3 rotatedOffset = glm::vec3(rotMat * glm::vec4(localOffset, 1.0f));
-                AddBox(base + rotatedOffset, scale, wood, rotVec);
+                AddBox(base + rotatedOffset, scale, white, rotVec, &texDesk, uvScale);
             };
 
         // Siedzisko
-        addPart({ 0.0f, 0.85f, 0.0f }, { 0.9f, 0.1f, 0.9f });
+        addPart({ 0.0f, 0.85f, 0.0f }, { 0.9f, 0.1f, 0.9f }, { 1.0f, 1.0f });
         // Oparcie
-        addPart({ 0.0f, 1.45f, 0.4f }, { 0.9f, 1.1f, 0.1f });
+        addPart({ 0.0f, 1.45f, 0.4f }, { 0.9f, 1.1f, 0.1f }, { 1.0f, 1.0f });
         // 4 nogi
-        addPart({ -0.38f, 0.42f, -0.38f }, { 0.1f, 0.85f, 0.1f });
-        addPart({ 0.38f, 0.42f, -0.38f }, { 0.1f, 0.85f, 0.1f });
-        addPart({ -0.38f, 0.42f,  0.38f }, { 0.1f, 0.85f, 0.1f });
-        addPart({ 0.38f, 0.42f,  0.38f }, { 0.1f, 0.85f, 0.1f });
+        addPart({ -0.38f, 0.42f, -0.38f }, { 0.1f, 0.85f, 0.1f }, { 0.25f, 1.0f });
+        addPart({ 0.38f, 0.42f, -0.38f }, { 0.1f, 0.85f, 0.1f }, { 0.25f, 1.0f });
+        addPart({ -0.38f, 0.42f,  0.38f }, { 0.1f, 0.85f, 0.1f }, { 0.25f, 1.0f });
+        addPart({ 0.38f, 0.42f,  0.38f }, { 0.1f, 0.85f, 0.1f }, { 0.25f, 1.0f });
     }
 
     void AddSofa(glm::vec3 base)
     {
-        glm::vec3 fabric = { 0.22f, 0.32f, 0.48f }; // granatowa tapicerka
-        // Siedzisko (skierowane w stronę środka pokoju, wzdłuż osi Z)
-        AddBox(base + glm::vec3(0.0f, 0.45f, 0.0f), { 1.6f, 0.9f, 4.2f }, fabric);
-        // Oparcie (przy ścianie, po lewej stronie kanapy)
-        AddBox(base + glm::vec3(-0.65f, 1.3f, 0.0f), { 0.3f, 1.0f, 4.2f }, fabric);
+        // Siedzisko
+        AddBox(base + glm::vec3(0.0f, 0.45f, 0.0f), { 1.6f, 0.9f, 4.2f }, white, { 0.0f, 0.0f, 0.0f }, &texSofa, { 2.0f, 2.0f });
+        // Oparcie
+        AddBox(base + glm::vec3(-0.65f, 1.3f, 0.0f), { 0.3f, 1.0f, 4.2f }, white, { 0.0f, 0.0f, 0.0f }, &texSofa, { 2.0f, 1.0f });
         // Podłokietniki
-        AddBox(base + glm::vec3(0.0f, 1.05f, -1.95f), { 1.6f, 0.5f, 0.3f }, fabric);
-        AddBox(base + glm::vec3(0.0f, 1.05f, 1.95f), { 1.6f, 0.5f, 0.3f }, fabric);
+        AddBox(base + glm::vec3(0.0f, 1.05f, -1.95f), { 1.6f, 0.5f, 0.3f }, white, { 0.0f, 0.0f, 0.0f }, &texSofa, { 1.0f, 1.0f });
+        AddBox(base + glm::vec3(0.0f, 1.05f, 1.95f), { 1.6f, 0.5f, 0.3f }, white, { 0.0f, 0.0f, 0.0f }, &texSofa, { 1.0f, 1.0f });
     }
 
     void AddChandelier(glm::vec3 ceilingPos)
@@ -163,19 +174,16 @@ private:
 
     void AddPlant(glm::vec3 base)
     {
-        glm::vec3 pot = { 0.65f, 0.30f, 0.18f }; 
-        glm::vec3 soil = { 0.20f, 0.12f, 0.08f };
         glm::vec3 stem = { 0.25f, 0.35f, 0.15f };
-        glm::vec3 leaf1 = { 0.18f, 0.52f, 0.20f }; 
-        glm::vec3 leaf2 = { 0.24f, 0.65f, 0.26f }; 
+        glm::vec3 rimTint = { 0.88f, 0.88f, 0.88f };
 
-        AddBox(base + glm::vec3(0.0f, 0.30f, 0.0f), { 0.55f, 0.60f, 0.55f }, pot);
-        AddBox(base + glm::vec3(0.0f, 0.61f, 0.0f), { 0.48f, 0.04f, 0.48f }, soil);
+        AddBox(base + glm::vec3(0.0f, 0.30f, 0.0f), { 0.55f, 0.60f, 0.55f }, white, { 0.0f, 0.0f, 0.0f }, &texPot, { 1.5f, 1.0f });
+        AddBox(base + glm::vec3(0.0f, 0.61f, 0.0f), { 0.48f, 0.04f, 0.48f }, white, { 0.0f, 0.0f, 0.0f }, &texSoil, { 1.0f, 1.0f });
 
         AddBox(base + glm::vec3(0.0f, 0.95f, 0.0f), { 0.08f, 0.70f, 0.08f }, stem);
-        AddBox(base + glm::vec3(0.0f, 1.30f, 0.0f), { 0.70f, 0.45f, 0.70f }, leaf1);
-        AddBox(base + glm::vec3(0.0f, 1.65f, 0.0f), { 0.50f, 0.40f, 0.50f }, leaf2, { 0.0f, 45.0f, 0.0f });
-        AddBox(base + glm::vec3(0.0f, 1.95f, 0.0f), { 0.28f, 0.30f, 0.28f }, leaf1);
+        AddBox(base + glm::vec3(0.0f, 1.30f, 0.0f), { 0.70f, 0.45f, 0.70f }, white, { 0.0f, 0.0f, 0.0f }, &texPlant, { 1.0f, 1.0f });
+        AddBox(base + glm::vec3(0.0f, 1.65f, 0.0f), { 0.50f, 0.40f, 0.50f }, white, { 0.0f, 0.0f, 0.0f }, &texPlant, { 1.0f, 1.0f });
+        AddBox(base + glm::vec3(0.0f, 1.95f, 0.0f), { 0.28f, 0.30f, 0.28f }, white, { 0.0f, 0.0f, 0.0f }, &texPlant, { 1.0f, 1.0f });
     }
 
     void AddStandingLamp(glm::vec3 base)
@@ -190,36 +198,40 @@ private:
 
     void AddCatTree(glm::vec3 base)
     {
-        glm::vec3 plushLight = { 0.86f, 0.82f, 0.75f }; 
-        glm::vec3 plushDark = { 0.42f, 0.40f, 0.44f }; 
-        glm::vec3 sisal = { 0.76f, 0.62f, 0.42f };
-        glm::vec3 toyColor = { 0.90f, 0.32f, 0.24f };
+        glm::vec3 trimTint = { 0.88f, 0.88f, 0.88f }; // delikatny cień dla krawędzi i ścianek
 
-        AddBox(base + glm::vec3(0.0f, 0.10f, 0.0f), { 3.4f, 0.20f, 3.4f }, plushDark);
+        // Podstawa drapaka
+        AddBox(base + glm::vec3(0.0f, 0.10f, 0.0f), { 3.4f, 0.20f, 3.4f }, trimTint, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 2.0f, 2.0f });
 
-        AddBox(base + glm::vec3(-1.2f, 1.50f, 1.2f), { 0.28f, 2.60f, 0.28f }, sisal); 
-        AddBox(base + glm::vec3(1.2f, 2.20f, 1.2f), { 0.28f, 4.00f, 0.28f }, sisal); 
-        AddBox(base + glm::vec3(1.2f, 2.20f, -1.2f), { 0.28f, 4.00f, 0.28f }, sisal);
-        AddBox(base + glm::vec3(-1.2f, 2.80f, -1.2f), { 0.28f, 5.20f, 0.28f }, sisal);
+        // 4 nogi
+        AddBox(base + glm::vec3(-1.2f, 1.50f, 1.2f), { 0.28f, 2.60f, 0.28f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTowerLegs, { 1.0f, 4.0f });
+        AddBox(base + glm::vec3(1.2f, 2.20f, 1.2f), { 0.28f, 4.00f, 0.28f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTowerLegs, { 1.0f, 6.0f });
+        AddBox(base + glm::vec3(1.2f, 2.20f, -1.2f), { 0.28f, 4.00f, 0.28f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTowerLegs, { 1.0f, 6.0f });
+        AddBox(base + glm::vec3(-1.2f, 2.80f, -1.2f), { 0.28f, 5.20f, 0.28f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTowerLegs, { 1.0f, 8.0f });
 
-        AddBox(base + glm::vec3(0.75f, 1.45f, 0.0f), { 1.60f, 0.12f, 2.20f }, plushLight); 
-        AddBox(base + glm::vec3(0.75f, 2.75f, 0.0f), { 1.70f, 0.14f, 2.30f }, plushLight); 
-        AddBox(base + glm::vec3(0.02f, 2.10f, 0.0f), { 0.14f, 1.18f, 2.20f }, plushDark);
-        AddBox(base + glm::vec3(1.48f, 2.10f, 0.0f), { 0.14f, 1.18f, 2.20f }, plushDark); 
+        // Budka
+        AddBox(base + glm::vec3(0.75f, 1.45f, 0.0f), { 1.60f, 0.12f, 2.20f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.5f, 1.5f });
+        AddBox(base + glm::vec3(0.75f, 2.75f, 0.0f), { 1.70f, 0.14f, 2.30f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.5f, 1.5f });
+        AddBox(base + glm::vec3(0.02f, 2.10f, 0.0f), { 0.14f, 1.18f, 2.20f }, trimTint, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.5f, 1.0f });
+        AddBox(base + glm::vec3(1.48f, 2.10f, 0.0f), { 0.14f, 1.18f, 2.20f }, trimTint, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.5f, 1.0f });
 
-        AddBox(base + glm::vec3(-0.95f, 2.85f, 0.0f), { 1.30f, 0.15f, 2.80f }, plushLight);
+        // Środkowa platforma 
+        AddBox(base + glm::vec3(-0.95f, 2.85f, 0.0f), { 1.30f, 0.15f, 2.80f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.0f, 2.0f });
 
-        AddBox(base + glm::vec3(0.0f, 4.25f, -1.0f), { 3.00f, 0.15f, 1.10f }, plushLight); 
-        AddBox(base + glm::vec3(1.05f, 4.25f, 0.4f), { 1.10f, 0.15f, 1.80f }, plushLight); 
+        // Górne półki
+        AddBox(base + glm::vec3(0.0f, 4.25f, -1.0f), { 3.00f, 0.15f, 1.10f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 2.0f, 1.0f });
+        AddBox(base + glm::vec3(1.05f, 4.25f, 0.4f), { 1.10f, 0.15f, 1.80f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.0f, 1.5f });
 
-        AddBox(base + glm::vec3(-0.30f, 3.85f, -0.60f), { 0.04f, 0.65f, 0.04f }, sisal);
-        AddBox(base + glm::vec3(-0.30f, 3.45f, -0.60f), { 0.24f, 0.24f, 0.24f }, toyColor);
+        // Sznurek i wisząca zabawka
+        AddBox(base + glm::vec3(-0.30f, 3.85f, -0.60f), { 0.04f, 0.65f, 0.04f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTowerLegs, { 1.0f, 2.0f });
+        AddBox(base + glm::vec3(-0.30f, 3.45f, -0.60f), { 0.24f, 0.24f, 0.24f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.0f, 1.0f });
 
-        AddBox(base + glm::vec3(-1.0f, 5.45f, -1.0f), { 1.30f, 0.14f, 1.30f }, plushLight);
-        AddBox(base + glm::vec3(-1.0f, 5.62f, -1.60f), { 1.30f, 0.20f, 0.10f }, plushDark);
-        AddBox(base + glm::vec3(-1.0f, 5.62f, -0.40f), { 1.30f, 0.20f, 0.10f }, plushDark);
-        AddBox(base + glm::vec3(-1.60f, 5.62f, -1.0f), { 0.10f, 0.20f, 1.10f }, plushDark);
-        AddBox(base + glm::vec3(-0.40f, 5.62f, -1.0f), { 0.10f, 0.20f, 1.10f }, plushDark);
+        // Najwyższe legowisko
+        AddBox(base + glm::vec3(-1.0f, 5.45f, -1.0f), { 1.30f, 0.14f, 1.30f }, white, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.0f, 1.0f });
+        AddBox(base + glm::vec3(-1.0f, 5.62f, -1.60f), { 1.30f, 0.20f, 0.10f }, trimTint, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.0f, 0.3f });
+        AddBox(base + glm::vec3(-1.0f, 5.62f, -0.40f), { 1.30f, 0.20f, 0.10f }, trimTint, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.0f, 0.3f });
+        AddBox(base + glm::vec3(-1.60f, 5.62f, -1.0f), { 0.10f, 0.20f, 1.10f }, trimTint, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.0f, 0.3f });
+        AddBox(base + glm::vec3(-0.40f, 5.62f, -1.0f), { 0.10f, 0.20f, 1.10f }, trimTint, { 0.0f, 0.0f, 0.0f }, &texCatTower, { 1.0f, 0.3f });
     }
 
     void AddCeilingRings()
@@ -296,10 +308,10 @@ private:
         auto addFace = [&](glm::vec3 n, glm::vec3 a, glm::vec3 b, glm::vec3 c, glm::vec3 d)
             {
                 unsigned int start = static_cast<unsigned int>(vertices.size());
-                vertices.push_back({ a, n, white });
-                vertices.push_back({ b, n, white });
-                vertices.push_back({ c, n, white });
-                vertices.push_back({ d, n, white });
+                vertices.push_back({ a, n, white, { 0.0f, 0.0f } });
+                vertices.push_back({ b, n, white,{ 1.0f, 0.0f } });
+                vertices.push_back({ c, n, white,{ 1.0f, 1.0f } });
+                vertices.push_back({ d, n, white, { 0.0f, 1.0f } });
                 indices.insert(indices.end(), { start, start + 1, start + 2, start, start + 2, start + 3 });
             };
 

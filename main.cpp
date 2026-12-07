@@ -1,3 +1,4 @@
+#include <stb_image.h>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/gtc/matrix_transform.hpp>
@@ -154,9 +155,11 @@ int main()
     Room room;
 
     Model planeModelAsset("Model/samolot.fbx");
-    Model cat("Model/kot.fbx");
-    CollectibleManager collectibles("Model/moneta.fbx");
+    Model cat("Model/kot.fbx", "Assets/Textures/cat.jpg");
+    CollectibleManager collectibles("Model/moneta.fbx", "Assets/Textures/coin.jpg");
     int score = 0;
+    float catRotationY = -40.0f;
+    float catElapsedTime = 0.0f;
 
     float lastFrame = (float)glfwGetTime();
     while (!glfwWindowShouldClose(window))
@@ -181,10 +184,11 @@ int main()
             UpdateOrbitCamera(deltaTime);
 
             collectibles.Update(deltaTime, playerPlane.Position, score);
-            if (collectibles.GetRemainingCount() == 0)
-            {
-                isWin = true;
-            }
+
+            catElapsedTime += deltaTime;
+            catRotationY += 120.0f * deltaTime;
+            if (catRotationY >= 360.0f)
+                catRotationY -= 360.0f;
         }
 
         glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
@@ -193,11 +197,13 @@ int main()
         // Pokój i kot
         room.Draw(renderer, shader, camera.GetViewMatrix(), projection, camera.Position);
 
+        float catBobOffset = std::sin(catElapsedTime * 3.0f + 3.5f) * 0.08f;
+
         glm::mat4 catModel = glm::mat4(1.0f);
-        catModel = glm::translate(catModel, glm::vec3(3.5f, 5.95f, 3.5f));
-        catModel = glm::rotate(catModel, glm::radians(-40.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+        catModel = glm::translate(catModel, glm::vec3(3.5f, 5.65f + catBobOffset, 3.5f));
+        catModel = glm::rotate(catModel, glm::radians(catRotationY), glm::vec3(0.0f, 1.0f, 0.0f));
         catModel = glm::scale(catModel, glm::vec3(0.85f));
-        cat.Draw(renderer, shader, catModel, camera.GetViewMatrix(), projection, camera.Position, glm::vec3(0.85f, 0.45f, 0.18f));
+        cat.Draw(renderer, shader, catModel, camera.GetViewMatrix(), projection, camera.Position, glm::vec3(1.0f));
 
         // Monety oraz samolot
         collectibles.Draw(renderer, shader, camera.GetViewMatrix(), projection, camera.Position);

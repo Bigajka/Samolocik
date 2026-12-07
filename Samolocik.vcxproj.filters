@@ -68,6 +68,9 @@
     <ClInclude Include="TextRenderer.h">
       <Filter>Pliki nagłówkowe\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Texture.h">
+      <Filter>Pliki nagłówkowe\Core</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="shaders\basic.frag">

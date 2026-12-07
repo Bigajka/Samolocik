@@ -12,6 +12,8 @@
 class Shader
 {
 public:
+    GLuint ID = 0;
+
     Shader(const char* vertexPath, const char* fragmentPath)
     {
         std::string vertexSource = LoadFile(vertexPath);
@@ -79,7 +81,6 @@ public:
     }
 
 private:
-    GLuint ID = 0;
 
     std::string LoadFile(const char* path) const
     {

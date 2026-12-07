@@ -1,26 +1,25 @@
 #version 330 core
 
-layout (location = 0) in vec3 Position;
-layout (location = 1) in vec3 Normal;
-layout (location = 2) in vec3 VertexColor;
-
-uniform mat4 Model;
-uniform mat4 View;
-uniform mat4 Projection;
+layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aNormal;
+layout (location = 2) in vec3 aColor;
+layout (location = 3) in vec2 aTexCoords;
 
 out vec3 FragPos;
-out vec3 NormalWorld;
+out vec3 Normal;
 out vec3 ObjectColor;
+out vec2 TexCoords;
+
+uniform mat4 model;
+uniform mat4 view;
+uniform mat4 projection;
+uniform vec2 uUvScale;
 
 void main()
 {
-    vec4 worldPosition = Model * vec4(Position, 1.0);
+    FragPos = vec3(model * vec4(aPos, 1.0));
+    Normal = mat3(transpose(inverse(model))) * aNormal;
+    ObjectColor = aColor;
+    TexCoords = aTexCoords * uUvScale;
 
-    FragPos = worldPosition.xyz;
-
-    NormalWorld = mat3(transpose(inverse(Model))) * Normal;
-
-    ObjectColor = VertexColor;
-
-    gl_Position = Projection * View * worldPosition;
-}
+    gl_Position = projection * view * vec4(FragPos, 1.0);}

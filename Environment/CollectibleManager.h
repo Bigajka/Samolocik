@@ -1,3 +1,4 @@
+#pragma once
 
 #include <vector>
 #include <string>
@@ -6,7 +7,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "Model.h"
+#include "Environment/Model.h"
 #include "Core/Renderer.h"
 #include "Shaders/Shader.h"
 
@@ -22,8 +23,8 @@ struct Collectible
 class CollectibleManager
 {
 public:
-    CollectibleManager(const std::string& modelPath)
-        : coinModel(modelPath)
+    CollectibleManager(const std::string& modelPath, const std::string& texturePath = "")
+        : coinModel(modelPath, texturePath)
     {
         GenerateCoins();
     }
@@ -32,13 +33,11 @@ public:
     {
         items.clear();
 
-        // Cztery monety zawieszone dokładnie w środkach 4 kółek pod sufitem
         AddCoin({ 6.3f, 3.9f, -6.0 }, 0.45f, 10);
         AddCoin({ 6.3f, 4.5f,  -4.0f }, 0.45f, 10);
         AddCoin({ 6.3f, 5.1f,  -2.0f }, 0.45f, 10);
-        AddCoin({ 6.3f, 5.7f,  0.0f }, 0.45f, 20); // ostatnie najwyższe kółko za 20 pkt
+        AddCoin({ 6.3f, 5.7f,  0.0f }, 0.45f, 20);
 
-        // Dodatkowe punkty do zebrania w ciekawych miejscach pokoju
         AddCoin({ 0.0f, 2.3f, -6.8f }, 0.45f, 10); // nad stołem
         AddCoin({ -3.8f, 1.8f,  1.5f }, 0.45f, 10); // nad stolikiem kawowym
         AddCoin({ 5.3f, 2.1f, 4.3f }, 0.45f, 25); // wewnątrz tunelu budki na drapaku
@@ -49,20 +48,18 @@ public:
     {
         elapsedTime += deltaTime;
 
-        const float rotationSpeed = 120.0f; // stopnie na sekundę
-        const float collectRadius = 0.85f;  // promień zbierania przez samolot
+        const float rotationSpeed = 120.0f;
+        const float collectRadius = 0.85f;
 
         for (auto& item : items)
         {
             if (item.collected)
                 continue;
 
-            // Obrót monety wokół własnej osi Y
             item.rotationY += rotationSpeed * deltaTime;
             if (item.rotationY >= 360.0f)
                 item.rotationY -= 360.0f;
 
-            // Sprawdzenie czy samolot wleciał w monetę
             float distance = glm::distance(planePosition, item.position);
             if (distance <= collectRadius)
             {
@@ -81,8 +78,6 @@ public:
         const glm::vec3& viewPos
     ) const
     {
-
-
         for (const auto& item : items)
         {
             if (item.collected)
@@ -94,6 +89,7 @@ public:
             model = glm::translate(model, item.position + glm::vec3(0.0f, bobOffset, 0.0f));
             model = glm::rotate(model, glm::radians(item.rotationY), glm::vec3(0.0f, 1.0f, 0.0f));
             model = glm::scale(model, glm::vec3(item.scale));
+
             coinModel.Draw(renderer, shader, model, view, projection, viewPos, glm::vec3(1.0f));
         }
     }

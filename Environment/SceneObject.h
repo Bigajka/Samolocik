@@ -1,13 +1,18 @@
 #pragma once
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/glm.hpp>
+#include "Environment/Mesh.h"
+#include "Core/Texture.h"
 
 struct SceneObject
 {
-    Mesh* mesh;
-    glm::vec3 position = glm::vec3(0.0f);
-    glm::vec3 rotation = glm::vec3(0.0f);
-    glm::vec3 scale = glm::vec3(1.0f);
-    glm::vec3 color = glm::vec3(1.0f);
+    Mesh* mesh = nullptr;
+    glm::vec3 position{ 0.0f };
+    glm::vec3 rotation{ 0.0f };
+    glm::vec3 scale{ 1.0f };
+    glm::vec3 color{ 1.0f };
+    const Texture* texture = nullptr;
+    glm::vec2 uvScale{ 1.0f, 1.0f };
 
     glm::mat4 GetModelMatrix() const
     {

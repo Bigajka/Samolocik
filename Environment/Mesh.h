@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glad/glad.h>
+#include <glm/glm.hpp>
 #include <vector>
 #include <cstddef>
 #include "Vertex.h"
@@ -20,9 +21,6 @@ public:
         SetupMesh();
     }
 
-    Mesh(const Mesh&) = delete;
-    Mesh& operator=(const Mesh&) = delete;
-
     ~Mesh()
     {
         if (EBO != 0)
@@ -34,6 +32,9 @@ public:
         if (VAO != 0)
             glDeleteVertexArrays(1, &VAO);
     }
+
+    Mesh(const Mesh&) = delete;
+    Mesh& operator=(const Mesh&) = delete;
 
     void Draw() const
     {
@@ -95,6 +96,10 @@ private:
         //color
         glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, Color));
         glEnableVertexAttribArray(2);
+
+        // 3: TexCoords
+        glVertexAttribPointer(3, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, TexCoords));
+        glEnableVertexAttribArray(3);
 
         // Unbind VAO
         glBindVertexArray(0);

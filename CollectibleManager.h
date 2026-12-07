@@ -6,7 +6,7 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "Model.h"
+#include "Environment/Model.h"
 #include "Core/Renderer.h"
 #include "Shaders/Shader.h"
 
@@ -22,8 +22,8 @@ struct Collectible
 class CollectibleManager
 {
 public:
-    CollectibleManager(const std::string& modelPath)
-        : coinModel(modelPath)
+    CollectibleManager(const std::string& modelPath, const std::string& texturePath = "")
+        : coinModel(modelPath, texturePath)
     {
         GenerateCoins();
     }
@@ -78,8 +78,6 @@ public:
         const glm::vec3& viewPos
     ) const
     {
-
-
         for (const auto& item : items)
         {
             if (item.collected)
